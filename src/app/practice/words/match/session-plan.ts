@@ -186,6 +186,20 @@ export function createExerciseStage(
   }
 }
 
+export function resolveEffectiveSlotKinds(
+  stage: Pick<ExerciseStagePlan, "isListening" | "leftKind" | "rightKind">,
+  listeningSkipped: boolean,
+): { leftKind: ExerciseSlotKind; rightKind: ExerciseSlotKind } {
+  if (!stage.isListening || !listeningSkipped) {
+    return { leftKind: stage.leftKind, rightKind: stage.rightKind };
+  }
+
+  return {
+    leftKind: stage.rightKind === "arabic" ? "english" : "arabic",
+    rightKind: stage.rightKind,
+  };
+}
+
 export function createSessionPlan(words: WordPair[]): SessionPlan {
   // Always pick 3 distinct exercise types in a mixed/randomized order
   const selectedTypes = shuffle(ALL_EXERCISE_TYPES).slice(0, 3);

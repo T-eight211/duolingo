@@ -5,6 +5,7 @@ import {
   getStagePairCounts,
   createExerciseStage,
   createSessionPlan,
+  resolveEffectiveSlotKinds,
   weightedShuffle,
   type WordPair,
 } from "@/app/practice/words/match/session-plan";
@@ -103,4 +104,28 @@ test("weightedShuffle prioritizes words with errors over mastered words", () => 
     top5Count >= 65,
     `Expected high error word to appear in top 5 in >= 65% of trials, got ${top5Count}%`,
   );
+});
+
+test("resolveEffectiveSlotKinds avoids matching Arabic with Arabic when listening is skipped", () => {
+  const words = generateWordPairs(20);
+  const audioAr = createExerciseStage("audio_ar", words);
+  const audioEn = createExerciseStage("audio_en", words);
+  const enArStatic = createExerciseStage("en_ar_static", words);
+
+  assert.deepEqual(resolveEffectiveSlotKinds(audioAr, false), {
+    leftKind: "audio",
+    rightKind: "arabic",
+  });
+  assert.deepEqual(resolveEffectiveSlotKinds(audioAr, true), {
+    leftKind: "english",
+    rightKind: "arabic",
+  });
+  assert.deepEqual(resolveEffectiveSlotKinds(audioEn, true), {
+    leftKind: "arabic",
+    rightKind: "english",
+  });
+  assert.deepEqual(resolveEffectiveSlotKinds(enArStatic, true), {
+    leftKind: "english",
+    rightKind: "arabic",
+  });
 });

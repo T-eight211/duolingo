@@ -24,6 +24,7 @@ import {
   type SessionPlan,
   shuffle,
   createSessionPlan,
+  resolveEffectiveSlotKinds,
 } from "./session-plan";
 
 export type {
@@ -92,10 +93,10 @@ export function MatchingExercise({
 
   // If user skipped listening, subsequent listening exercises gracefully adapt to text
   const effectiveIsListening = currentStage.isListening && !listeningSkipped;
-  const effectiveLeftKind =
-    currentStage.isListening && listeningSkipped
-      ? "arabic"
-      : currentStage.leftKind;
+  const { leftKind: effectiveLeftKind } = resolveEffectiveSlotKinds(
+    currentStage,
+    listeningSkipped,
+  );
 
   const totalPairs = currentStage.totalCount;
   const isStageComplete = matched.length === totalPairs && !feedback;
